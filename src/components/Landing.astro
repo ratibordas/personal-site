@@ -1,0 +1,95 @@
+---
+import { Image } from 'astro:assets';
+import { content, type Locale } from '../content/site';
+import portrait from '../assets/ratibor-shugaev.jpg';
+import Arrow from './Arrow.astro';
+import SiteHeader from './SiteHeader.astro';
+import SiteFooter from './SiteFooter.astro';
+
+interface Props { lang: Locale }
+const { lang } = Astro.props;
+const t = content[lang];
+const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+const audiences = [
+  { id: 'engineers', label: t.people, title: t.peopleLead, description: t.peopleText, items: t.peopleItems, cta: t.peopleCta },
+  { id: 'business', label: t.business, title: t.businessLead, description: t.businessText, items: t.businessItems, cta: t.businessCta },
+];
+---
+<SiteHeader lang={lang} />
+
+<main id="main" tabindex="-1">
+  <section class="hero shell" aria-labelledby="hero-title">
+    <div class="author">
+      <Image src={portrait} alt={t.name} width={64} height={64} format="webp" quality={85} loading="eager" fetchpriority="high" />
+      <p>{t.name}<span>{t.role}</span></p>
+    </div>
+    <h1 id="hero-title">{t.hero.split('\n').map((line) => <span>{line}</span>)}</h1>
+    <div class="hero-intro">
+      <p>{t.intro}</p>
+      <a class="circle-link" href="#services" aria-label={t.nav[0]}><Arrow down /></a>
+    </div>
+  </section>
+
+  <section class="services shell" id="services" aria-label={t.work}>
+    {audiences.map((audience, index) => (
+      <article class:list={['service', `service-${audience.id}`]} id={audience.id} aria-labelledby={`${audience.id}-title`} data-entrance>
+        <p class="service-label"><span aria-hidden="true">{index === 0 ? '↗' : '✳'}</span>{audience.label}</p>
+        <h2 id={`${audience.id}-title`}>{audience.title.split('\n').map((line) => <span>{line}</span>)}</h2>
+        <p class="service-description">{audience.description}</p>
+        <ul>{audience.items.map((item) => <li>{item}</li>)}</ul>
+        <a class="service-link" href="#contact">{audience.cta}<Arrow /></a>
+      </article>
+    ))}
+  </section>
+
+  <div class="experience shell">
+    <p>{t.experienceLabel}</p>
+    <div class="company-list">
+      <div class="company"><img src={`${base}companies/x5.svg`} alt="X5" width="66" height="30" loading="lazy" /><span translate="no">X5 Group</span></div>
+      <div class="company"><img src={`${base}companies/scale-final.png`} alt="Scale Final" width="111" height="34" loading="lazy" /><span translate="no">Scale Final</span></div>
+      <div class="company"><img src={`${base}companies/aktion.svg`} alt="Актион" width="122" height="17" loading="lazy" /><span translate="no">{lang === 'ru' ? 'Актион-МЦФЭР' : 'Aktion-MCFER'}</span></div>
+    </div>
+  </div>
+
+  <section class="about shell section" id="about" aria-labelledby="about-title">
+    <div><p class="section-label">{t.biography}</p><h2 id="about-title">{t.aboutTitle.split('\n').map((line) => <span>{line}</span>)}</h2></div>
+    <div class="about-copy">
+      <p>{t.about}</p><p>{t.aboutMore}</p>
+      <dl class="facts"><div><dt>8+</dt><dd>{t.years}</dd></div><div><dt>4+</dt><dd>{t.leads}</dd></div></dl>
+    </div>
+  </section>
+
+  <section class="formats shell section" aria-labelledby="formats-title">
+    <div class="section-intro"><h2 id="formats-title">{t.formatsTitle}</h2><p>{t.formatsIntro}</p></div>
+    <div class="format-list">
+      {t.formats.map((format) => (
+        <article class="format">
+          <h3>{format.title}</h3><p>{format.description}</p>
+          <div class="format-meta"><span>{format.duration}</span><strong>{t.priceByAgreement}</strong></div>
+        </article>
+      ))}
+    </div>
+  </section>
+
+  <section class="process shell section" aria-labelledby="process-title">
+    <h2 id="process-title">{t.processTitle}</h2>
+    <ol>{t.process.map(([title, description]) => <li><h3>{title}</h3><p>{description}</p></li>)}</ol>
+  </section>
+
+  <section class="faq shell section" aria-labelledby="faq-title">
+    <h2 id="faq-title">{t.faqTitle}</h2>
+    <div>{t.faq.map(([question, answer]) => <details><summary>{question}<span aria-hidden="true">+</span></summary><p>{answer}</p></details>)}</div>
+  </section>
+
+  <section class="contact shell section" id="contact" aria-labelledby="contact-title">
+    <div><h2 id="contact-title">{t.contactTitle.split('\n').map((line) => <span>{line}</span>)}</h2><p>{t.contactText}</p></div>
+    <div class="contact-links">
+      <a class="button" href="https://t.me/ratibordas"><span>{t.telegram}<span class="button-caption" translate="no">@ratibordas</span></span><Arrow /></a>
+      <a class="text-link" href="https://eliquence.ru/specialist/ratibor-shugaev">{t.eliquence}<Arrow /></a>
+      <a class="text-link" href="https://getmentor.dev/mentor/ratibor-shugaev-4821">{t.getmentor}<Arrow /></a>
+      <p class="booking-note">{t.bookingNote} <a href={`${base}${lang}/offer/`}>{t.offer}</a>.</p>
+    </div>
+  </section>
+</main>
+
+<SiteFooter lang={lang} />

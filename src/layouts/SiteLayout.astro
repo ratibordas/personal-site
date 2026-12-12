@@ -1,0 +1,84 @@
+---
+import { content, type Locale } from '../content/site';
+import portrait from '../assets/ratibor-shugaev.jpg';
+import fontUrl from '../assets/manrope.ttf?url';
+import '../styles/global.css';
+
+interface Props { lang: Locale; legal?: { title: string; description: string } }
+const { lang, legal } = Astro.props;
+const t = content[lang];
+const title = legal?.title ?? t.title;
+const description = legal?.description ?? t.description;
+const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+const suffix = legal ? 'offer/' : '';
+const canonical = new URL(`${base}${lang}/${suffix}`, Astro.site);
+const socialImage = new URL(portrait.src, Astro.site);
+const home = new URL(base, Astro.site).href;
+const personId = `${home}#ratibor`;
+const structuredData = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    {
+      '@type': 'WebSite', '@id': `${home}#website`, url: home,
+      name: 'Ratibor Shugaev / Ратибор Шугаев', inLanguage: ['ru', 'en'],
+      publisher: { '@id': personId },
+    },
+    {
+      '@type': 'WebPage', '@id': `${canonical.href}#webpage`, url: canonical.href,
+      name: title, description, inLanguage: lang,
+      isPartOf: { '@id': `${home}#website` }, mainEntity: { '@id': personId },
+    },
+    {
+      '@type': 'Person', '@id': personId, name: t.name,
+      alternateName: lang === 'ru' ? content.en.name : content.ru.name,
+      url: canonical.href, image: socialImage.href, jobTitle: 'Senior AI Engineer',
+      description: t.about,
+      sameAs: ['https://eliquence.ru/specialist/ratibor-shugaev', 'https://getmentor.dev/mentor/ratibor-shugaev-4821'],
+    },
+  ],
+};
+---
+<!doctype html>
+<html lang={lang}>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="description" content={description} />
+    <meta name="author" content={t.name} />
+    <meta name="robots" content={legal ? 'noindex, follow' : 'index, follow, max-image-preview:large'} />
+    <meta name="theme-color" content="#fafbf8" />
+    <meta name="color-scheme" content="light" />
+    <title>{title}</title>
+    <link rel="canonical" href={canonical} />
+    <link rel="alternate" hreflang="ru" href={new URL(`${base}ru/${suffix}`, Astro.site)} />
+    <link rel="alternate" hreflang="en" href={new URL(`${base}en/${suffix}`, Astro.site)} />
+    <link rel="alternate" hreflang="x-default" href={new URL(`${base}ru/${suffix}`, Astro.site)} />
+    <link rel="icon" href={`${base}favicon-48.png`} type="image/png" sizes="48x48" />
+    <link rel="icon" href={`${base}favicon.svg`} type="image/svg+xml" sizes="any" />
+    <link rel="apple-touch-icon" href={`${base}apple-touch-icon.png`} sizes="180x180" />
+    <link rel="sitemap" href={`${base}sitemap.xml`} type="application/xml" />
+    <link rel="preload" href={fontUrl} as="font" type="font/ttf" crossorigin />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content={t.name} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={socialImage} />
+    <meta property="og:image:type" content="image/jpeg" />
+    <meta property="og:image:width" content="1265" />
+    <meta property="og:image:height" content="1244" />
+    <meta property="og:image:alt" content={t.name} />
+    <meta property="og:locale" content={lang === 'ru' ? 'ru_RU' : 'en_GB'} />
+    <meta property="og:locale:alternate" content={lang === 'ru' ? 'en_GB' : 'ru_RU'} />
+    <meta name="twitter:card" content="summary" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={socialImage} />
+    <meta name="twitter:image:alt" content={t.name} />
+    <script type="application/ld+json" set:html={JSON.stringify(structuredData).replace(/</g, '\\u003c')} />
+  </head>
+  <body>
+    <a class="skip-link" href="#main">{t.skip}</a>
+    <slot />
+  </body>
+</html>

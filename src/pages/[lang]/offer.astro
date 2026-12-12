@@ -1,0 +1,52 @@
+---
+import SiteLayout from '../../layouts/SiteLayout.astro';
+import SiteHeader from '../../components/SiteHeader.astro';
+import SiteFooter from '../../components/SiteFooter.astro';
+import { offer } from '../../content/offer';
+
+export function getStaticPaths() {
+  return ['ru', 'en'].map((lang) => ({ params: { lang } }));
+}
+
+const lang = Astro.params.lang as 'ru' | 'en';
+const t = offer[lang];
+const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+---
+<SiteLayout lang={lang} legal={{ title: `${t.title} — ${lang === 'ru' ? 'Ратибор Шугаев' : 'Ratibor Shugaev'}`, description: t.description }}>
+  <SiteHeader lang={lang} isOffer />
+  <main id="main" tabindex="-1" class="legal shell">
+    <div class="legal-heading">
+      <a class="legal-back" href={`${base}${lang}/`}>← {t.back}</a>
+      <p class="section-label">{t.label}</p>
+      <h1>{t.title}</h1>
+      <p class="legal-version">{t.version}</p>
+      <p class="legal-intro">{t.intro}</p>
+    </div>
+    <div class="legal-layout">
+      <nav class="legal-toc" aria-label={t.contents}>
+        <p>{t.contents}</p>
+        <ol>
+          {t.sections.map((section) => <li><a href={`#${section.id}`}>{section.title}</a></li>)}
+          <li><a href="#provider">{t.contactsTitle}</a></li>
+        </ol>
+      </nav>
+      <div class="legal-copy">
+        {t.sections.map((section, index) => (
+          <section id={section.id} aria-labelledby={`${section.id}-title`}>
+            <h2 id={`${section.id}-title`}>{index + 1}. {section.title}</h2>
+            {section.paragraphs.map((paragraph) => <p>{paragraph}</p>)}
+          </section>
+        ))}
+        <section id="provider" aria-labelledby="provider-title">
+          <h2 id="provider-title">{t.sections.length + 1}. {t.contactsTitle}</h2>
+          <p>{t.provider}</p><p>{t.contacts}</p>
+          <ul class="legal-contacts">
+            <li>Email: <a href="mailto:ratibor.shu.work@gmail.com">ratibor.shu.work@gmail.com</a></li>
+            <li>Telegram: <a href="https://t.me/ratibordas" translate="no">@ratibordas</a></li>
+          </ul>
+        </section>
+      </div>
+    </div>
+  </main>
+  <SiteFooter lang={lang} />
+</SiteLayout>
