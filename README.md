@@ -51,7 +51,9 @@ UI_BASE_URL=http://localhost:4322/personal-site/ npm run test:edge
 
 Репозиторий: https://github.com/ratibordas/personal-site.git.
 
-Целевой адрес: https://ratibordas.github.io/personal-site/.
+Сайт опубликован: [русская версия](https://ratibordas.github.io/personal-site/ru/) · [English](https://ratibordas.github.io/personal-site/en/).
+
+Репозиторий публичный по разрешению пользователя. Первая публикация выполнена 13 декабря 2026 года, HTTPS включён. [Успешный запуск workflow](https://github.com/ratibordas/personal-site/actions/runs/49019634035).
 
 Пользователь одобрил готовый сайт, отправку в репозиторий и публикацию 12 декабря 2026 года. Workflow запускается вручную; автоматического деплоя при каждом пуше нет.
 
